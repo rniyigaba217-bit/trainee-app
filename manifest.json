@@ -1,0 +1,18 @@
+{
+  "name": "Trainee App",
+  "short_name": "Trainee App",
+  "description": "Coaching, evaluations, and absence tracking for trainees across programs",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c1512",
+  "theme_color": "#10b981",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Dashboard", "url": "./#dashboard", "description": "Go to your dashboard" }
+  ]
+}
