@@ -14,6 +14,7 @@ const AdminStudentDetail = (() => {
     const coaches = DB.coachesForTrainee(traineeId);
     const evals = DB.evaluationsForTrainee(traineeId);
     const absences = DB.absencesForTrainee(traineeId);
+    const leaveRequests = DB.leaveRequestsForTrainee(traineeId);
     const avg = DB.averageScoreForTrainee(traineeId);
     const availableCoaches = DB.coaches().filter(coach => coach.active !== false && !DB.isAssigned(coach.id, traineeId));
 
@@ -59,6 +60,25 @@ const AdminStudentDetail = (() => {
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Leave Requests (${leaveRequests.length})</div>
+        ${leaveRequests.length ? `
+          <table><thead><tr><th>Dates</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>
+            ${leaveRequests.map(r => `<tr>
+              <td>${Utils.dateRange(r.startDate, r.endDate)}</td>
+              <td>${Utils.escapeHtml(r.reason)}</td>
+              <td>${Utils.leaveStatusPill(r.status)}</td>
+              <td style="text-align:right;white-space:nowrap">
+                ${r.status === 'pending' ? `
+                  <button class="btn-sm btn-success" onclick="AdminStudentDetail.decideLeave('${r.id}','approved')">Approve</button>
+                  <button class="btn-sm btn-danger" onclick="AdminStudentDetail.decideLeave('${r.id}','rejected')">Reject</button>
+                ` : ''}
+              </td>
+            </tr>`).join('')}
+          </tbody></table>
+        ` : Utils.empty('No leave requests on record')}
       </div>
 
       <div class="grid-2">
@@ -120,7 +140,18 @@ const AdminStudentDetail = (() => {
     });
   }
 
-  return { render, assign, unassign };
+  function decideLeave(id, decision) {
+    const traineeId = DB.leaveRequests().find(r => r.id === id)?.traineeId;
+    try {
+      DB.decideLeaveRequest(id, decision, State.user);
+      Utils.toast(`Leave request ${decision}.`);
+      App.navigate('student-detail', { traineeId });
+    } catch (e) {
+      Utils.toast(e.message, 'error');
+    }
+  }
+
+  return { render, assign, unassign, decideLeave };
 })();
 
 App.register('student-detail', AdminStudentDetail.render);

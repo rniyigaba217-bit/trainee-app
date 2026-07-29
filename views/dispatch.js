@@ -16,3 +16,9 @@ App.register('evaluations', (c, params) => {
   if (role === 'coach') return CoachEvaluations.render(c, params);
   return TraineeEvaluations.render(c, params);
 });
+
+App.register('leave-requests', (c, params) => {
+  const role = State.user.role;
+  if (role === 'coach') return CoachLeaveRequests.render(c, params);
+  return TraineeLeaveRequests.render(c, params);
+});

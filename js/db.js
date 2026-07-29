@@ -11,6 +11,7 @@ const DB = (() => {
     assignments: 'traineeapp_assignments',
     evaluations: 'traineeapp_evaluations',
     absences: 'traineeapp_absences',
+    leaveRequests: 'traineeapp_leaverequests',
     notifs: 'traineeapp_notifs',
     seeded: 'traineeapp_seeded',
   };
@@ -32,6 +33,7 @@ const DB = (() => {
   let _assignments = _load(K.assignments);
   let _evaluations = _load(K.evaluations);
   let _absences = _load(K.absences);
+  let _leaveRequests = _load(K.leaveRequests);
   let _notifs = _load(K.notifs);
 
   function _id(prefix) {
@@ -146,6 +148,46 @@ const DB = (() => {
     return rec;
   }
 
+  /* ── Leave Requests ───────────────────────────── */
+  function leaveRequests() { return _leaveRequests; }
+  function leaveRequestsForTrainee(traineeId) {
+    return _leaveRequests.filter(r => r.traineeId === traineeId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+  function leaveRequestsForTrainees(traineeIds) {
+    return _leaveRequests.filter(r => traineeIds.includes(r.traineeId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  function addLeaveRequest({ traineeId, startDate, endDate, reason }) {
+    const rec = {
+      id: _id('lr'), traineeId, startDate, endDate, reason,
+      status: 'pending', decidedBy: null, decidedAt: null, createdAt: new Date().toISOString(),
+    };
+    _leaveRequests.push(rec);
+    _save(K.leaveRequests, _leaveRequests);
+    const trainee = findUserById(traineeId);
+    coachesForTrainee(traineeId).forEach(coach =>
+      Notifier.send(coach.id, '🌴 Leave request', `${trainee?.name || 'A trainee'} requested leave from ${startDate} to ${endDate}.`)
+    );
+    return rec;
+  }
+
+  function decideLeaveRequest(id, decision, decider) {
+    const rec = _leaveRequests.find(r => r.id === id);
+    if (!rec) return null;
+    if (!Perms.canManageLeaveRequest(decider, rec.traineeId)) {
+      throw new Error('You are not authorized to decide this leave request.');
+    }
+    if (rec.status !== 'pending') return rec;
+    rec.status = decision;
+    rec.decidedBy = decider.id;
+    rec.decidedAt = new Date().toISOString();
+    _save(K.leaveRequests, _leaveRequests);
+    Notifier.send(rec.traineeId,
+      decision === 'approved' ? '✅ Leave request approved' : '❌ Leave request rejected',
+      `Your leave request for ${rec.startDate}${rec.endDate !== rec.startDate ? ' to ' + rec.endDate : ''} was ${decision}.`);
+    return rec;
+  }
+
   /* ── Notifications (used by js/notifier.js) ──── */
   function notifsRaw() { return _notifs; }
   function saveNotifs() { _save(K.notifs, _notifs); }
@@ -176,6 +218,7 @@ const DB = (() => {
     _assignments = [];
     _evaluations = [];
     _absences = [];
+    _leaveRequests = [];
 
     const admin = { id:'u_admin', name:'Admin User', email:'admin@traineeapp.local', passwordHash:adminPw, role:'admin', programId:null, phone:'+250 780 000 000', bio:'Platform administrator.', active:true, joinedAt:new Date(Date.now()-1000*60*60*24*200).toISOString() };
     _users.push(admin);
@@ -239,6 +282,18 @@ const DB = (() => {
     absenceSeed.forEach(a => _absences.push({ id:_id('ab'), traineeId:a.t, date:a.d, duration:a.dur, reason:a.r, createdAt:new Date().toISOString() }));
     _save(K.absences, _absences);
 
+    const leaveRequestSeed = [
+      { t:'u_tr_p5_1', s:isoDaysAgo(2),  e:isoDaysAgo(-1), r:'Attending a family wedding', status:'pending' },
+      { t:'u_tr_p1_1', s:isoDaysAgo(30), e:isoDaysAgo(28), r:'Travel back home', status:'approved', by:'u_coach_p1' },
+      { t:'u_tr_p4_2', s:isoDaysAgo(15), e:isoDaysAgo(15), r:'Personal errand', status:'rejected', by:'u_coach_p4' },
+    ];
+    leaveRequestSeed.forEach(lr => _leaveRequests.push({
+      id:_id('lr'), traineeId:lr.t, startDate:lr.s, endDate:lr.e, reason:lr.r,
+      status:lr.status, decidedBy:lr.by || null, decidedAt:lr.status === 'pending' ? null : new Date().toISOString(),
+      createdAt:new Date().toISOString(),
+    }));
+    _save(K.leaveRequests, _leaveRequests);
+
     localStorage.setItem(K.seeded, '1');
   }
 
@@ -250,6 +305,7 @@ const DB = (() => {
     assignCoach, removeAssignment,
     evaluations, evaluationsForTrainee, evaluationsByCoach, addEvaluation,
     absences, absencesForTrainee, absencesForTrainees, addAbsence,
+    leaveRequests, leaveRequestsForTrainee, leaveRequestsForTrainees, addLeaveRequest, decideLeaveRequest,
     notifsRaw, saveNotifs,
     SCORE_KEYS, overallScore, averageScoreForTrainee,
     seed,

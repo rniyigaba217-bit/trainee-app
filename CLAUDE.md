@@ -57,11 +57,22 @@ users/assignments/evaluations/absences. Key entities:
 - `users()` / `trainees()` / `coaches()` / `admins()`
 - `assignments()` — coach↔trainee links; `isAssigned(coachId, traineeId)`
 - `evaluations()` — `addEvaluation()` throws if `Perms.isAssignedCoach` fails
-- `absences()`
+- `absences()` — trainee self-logs an already-happened absence, no approval step
+- `leaveRequests()` — trainee requests leave for a future/ongoing date range;
+  starts `status:'pending'`, decided via `DB.decideLeaveRequest(id, decision,
+  decider)` (`decision` is `'approved'`/`'rejected'`), which throws if
+  `Perms.canManageLeaveRequest` fails. Trainee sees own history at the shared
+  `leave-requests` page id (dispatched per role like `evaluations`); a coach
+  gets the same id as an aggregate approve/reject queue across their
+  assigned trainees, and history+decide actions are also embedded in
+  `views/coach/trainee-detail.js` and `views/admin/student-detail.js`
+  alongside absences/evaluations.
 
 ### Rights (`js/perms.js`)
 `Perms.isAssignedCoach`, `Perms.canEvaluate`, `Perms.myTraineeIds`,
-`Perms.canSeeTrainee(user, traineeId)`. Any view that shows or writes another
+`Perms.canSeeTrainee(user, traineeId)`, `Perms.canManageLeaveRequest(user,
+traineeId)` (true for admin, or a coach assigned to that trainee — used by
+`DB.decideLeaveRequest`). Any view that shows or writes another
 user's data must call through here — see `views/coach/trainee-detail.js` and
 `views/coach/new-evaluation.js` for the pattern (UI restricts the choices,
 `DB.addEvaluation` re-checks before writing — defense in depth).

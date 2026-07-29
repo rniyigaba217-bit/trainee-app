@@ -25,12 +25,14 @@ const State = (() => {
       { id:'my-trainees',    label:'My Trainees',    icon:'🧑‍🎓' },
       { id:'new-evaluation', label:'New Evaluation', icon:'📝' },
       { id:'evaluations',    label:'Evaluation History', icon:'📊' },
+      { id:'leave-requests', label:'Leave Requests', icon:'🌴' },
     ],
     trainee: [
       { section:'Overview' },
       { id:'dashboard',   label:'Dashboard',      icon:'🏠' },
       { section:'My Records' },
       { id:'absences',    label:'My Absences',    icon:'📅' },
+      { id:'leave-requests', label:'Leave Requests', icon:'🌴' },
       { id:'evaluations', label:'My Evaluations', icon:'📊' },
       { id:'profile',     label:'My Profile',     icon:'👤' },
     ],
@@ -41,6 +43,7 @@ const State = (() => {
     students:'Students', 'student-detail':'Student Profile', coaches:'Coaches', 'coach-detail':'Coach Profile',
     'my-trainees':'My Trainees', 'new-evaluation':'New Evaluation', evaluations:'Evaluations',
     absences:'My Absences', profile:'My Profile', 'trainee-detail':'Trainee Detail',
+    'leave-requests':'Leave Requests',
   };
 
   return {

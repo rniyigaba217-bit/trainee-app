@@ -62,6 +62,15 @@ const Utils = (() => {
   function pill(text, cls = 'pill-accent') { return `<span class="pill ${cls}">${text}</span>`; }
   function empty(msg = 'Nothing here yet') { return `<div class="empty">${msg}</div>`; }
 
+  function leaveStatusPill(status) {
+    if (status === 'approved') return pill('Approved', 'pill-green');
+    if (status === 'rejected') return pill('Rejected', 'pill-red');
+    return pill('Pending', 'pill-yellow');
+  }
+  function dateRange(startDate, endDate) {
+    return startDate === endDate ? formatDate(startDate) : `${formatDate(startDate)} – ${formatDate(endDate)}`;
+  }
+
   function toast(message, type = 'success') {
     const t = document.createElement('div');
     t.style.cssText = `
@@ -110,7 +119,7 @@ const Utils = (() => {
   return {
     sha256, openModal, closeModal, initials,
     scoreColor, scorePill, progressBar, statCard, barChart,
-    pill, empty, toast, confirmDialog, formatDate, timeAgo, escapeHtml,
+    pill, empty, leaveStatusPill, dateRange, toast, confirmDialog, formatDate, timeAgo, escapeHtml,
   };
 })();
 

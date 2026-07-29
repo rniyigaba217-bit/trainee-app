@@ -2,7 +2,7 @@
    Cache-first for app shell; network-first fallback for everything else.
    Bump CACHE version to force a refresh after major updates. */
 
-const CACHE = 'traineeapp-v2';
+const CACHE = 'traineeapp-v3';
 
 const SHELL = [
   './',
@@ -35,8 +35,10 @@ const SHELL = [
   './views/coach/trainee-detail.js',
   './views/coach/new-evaluation.js',
   './views/coach/evaluations.js',
+  './views/coach/leave-requests.js',
   './views/trainee/dashboard.js',
   './views/trainee/absences.js',
+  './views/trainee/leave-requests.js',
   './views/trainee/evaluations.js',
   './views/trainee/profile.js',
 ];

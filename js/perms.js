@@ -25,6 +25,13 @@ const Perms = (() => {
     return false;
   }
 
+  function canManageLeaveRequest(user, traineeId) {
+    if (!user) return false;
+    if (user.role === 'admin') return true;
+    if (user.role === 'coach') return isAssignedCoach(user.id, traineeId);
+    return false;
+  }
+
   function requireRole(...roles) {
     const u = State.user;
     if (!u || !roles.includes(u.role)) {
@@ -35,5 +42,5 @@ const Perms = (() => {
     return true;
   }
 
-  return { isAssignedCoach, canEvaluate, myTraineeIds, canSeeTrainee, requireRole };
+  return { isAssignedCoach, canEvaluate, myTraineeIds, canSeeTrainee, canManageLeaveRequest, requireRole };
 })();

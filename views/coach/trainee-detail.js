@@ -16,6 +16,7 @@ const CoachTraineeDetail = (() => {
 
     const evals = DB.evaluationsForTrainee(traineeId);
     const absences = DB.absencesForTrainee(traineeId);
+    const leaveRequests = DB.leaveRequestsForTrainee(traineeId);
     const avg = DB.averageScoreForTrainee(traineeId);
 
     c.innerHTML = `
@@ -46,10 +47,39 @@ const CoachTraineeDetail = (() => {
       </div>
 
       <div class="card">
+        <div class="card-title">Leave Requests (${leaveRequests.length})</div>
+        ${leaveRequests.length ? `
+          <table><thead><tr><th>Dates</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>
+            ${leaveRequests.map(r => `<tr>
+              <td>${Utils.dateRange(r.startDate, r.endDate)}</td>
+              <td>${Utils.escapeHtml(r.reason)}</td>
+              <td>${Utils.leaveStatusPill(r.status)}</td>
+              <td style="text-align:right;white-space:nowrap">
+                ${r.status === 'pending' ? `
+                  <button class="btn-sm btn-success" onclick="CoachTraineeDetail.decideLeave('${r.id}','approved')">Approve</button>
+                  <button class="btn-sm btn-danger" onclick="CoachTraineeDetail.decideLeave('${r.id}','rejected')">Reject</button>
+                ` : ''}
+              </td>
+            </tr>`).join('')}
+          </tbody></table>
+        ` : Utils.empty('No leave requests on record')}
+      </div>
+
+      <div class="card">
         <div class="card-title">Evaluation History (${evals.length})</div>
         ${evals.length ? evals.map(e => _evalCard(e)).join('') : Utils.empty('No evaluations yet')}
       </div>
     `;
+  }
+
+  function decideLeave(id, decision) {
+    try {
+      DB.decideLeaveRequest(id, decision, State.user);
+      Utils.toast(`Leave request ${decision}.`);
+      App.navigate('trainee-detail', { traineeId: DB.leaveRequests().find(r => r.id === id)?.traineeId });
+    } catch (e) {
+      Utils.toast(e.message, 'error');
+    }
   }
 
   function _evalCard(e) {
@@ -71,7 +101,7 @@ const CoachTraineeDetail = (() => {
       </div>`;
   }
 
-  return { render };
+  return { render, decideLeave };
 })();
 
 App.register('trainee-detail', CoachTraineeDetail.render);
